@@ -41,7 +41,7 @@ app.use((req, res, next) => {
 // Database connection
 mongoose
   .connect(
-    "mongodb+srv://youssefbahy2022:OsBa!19496@cluster0.dukhj6g.mongodb.net/?appName=Cluster0/egyptian_premier_league",
+    "mongodb+srv://youssefbahy2022:OsBa!19496@cluster0.dukhj6g.mongodb.net/egyptian_premier_league?appName=Cluster0",
     {
       useNewUrlParser: true,
       useUnifiedTopology: true,

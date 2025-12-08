@@ -3,6 +3,7 @@ const dotenv = require("dotenv");
 const User = require("../models/User");
 const Stadium = require("../models/Stadium");
 const Match = require("../models/Match");
+const Reservation = require("../models/Reservation");
 
 dotenv.config();
 
@@ -42,7 +43,7 @@ const seedDatabase = async () => {
   try {
     await mongoose.connect(
       process.env.MONGODB_URI ||
-        "mongodb+srv://youssefbahy2022:OsBa!19496@cluster0.dukhj6g.mongodb.net/?appName=Cluster0/egyptian_premier_league"
+        "mongodb+srv://youssefbahy2022:OsBa!19496@cluster0.dukhj6g.mongodb.net/egyptian_premier_league?appName=Cluster0"
     );
 
     console.log("Connected to MongoDB");
@@ -202,6 +203,33 @@ const seedDatabase = async () => {
     await Match.insertMany(matches);
 
     console.log("Created matches");
+
+    // Create Reservations (Example)
+    const reservations = [
+      {
+        user: fan1._id,
+        match: matches[0]._id, // First match
+        seats: [
+          { row: 1, seatNumber: 5 },
+          { row: 1, seatNumber: 6 },
+        ],
+        creditCardNumber: "1234567890123456",
+        creditCardPin: "1234",
+        totalPrice: 200, // Example price
+      },
+      {
+        user: fan2._id,
+        match: matches[1]._id, // Second match
+        seats: [{ row: 3, seatNumber: 10 }],
+        creditCardNumber: "9876543210987654",
+        creditCardPin: "5678",
+        totalPrice: 100,
+      },
+    ];
+
+    await Reservation.insertMany(reservations);
+
+    console.log("Created reservations");
 
     console.log("\n=== Seed Data Summary ===");
     console.log("Admin User:");

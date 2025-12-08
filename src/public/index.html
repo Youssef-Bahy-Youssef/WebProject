@@ -1,44 +1,48 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Egyptian Premier League - Match Reservation</title>
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-</head>
-<body>
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+  </head>
+  <body>
     <!-- Navigation -->
     <nav id="navbar">
-        <div class="nav-container">
-            <div class="logo">
-                <i class="fas fa-futbol"></i>
-                <span>Egyptian Premier League</span>
-            </div>
-            <div class="nav-links" id="navLinks">
-                <!-- Dynamically populated -->
-            </div>
-            <div class="user-info" id="userInfo">
-                <!-- Dynamically populated -->
-            </div>
+      <div class="nav-container">
+        <div class="logo">
+          <i class="fas fa-futbol"></i>
+          <span>Egyptian Premier League</span>
         </div>
+        <div class="nav-links" id="navLinks">
+          <!-- Dynamically populated -->
+        </div>
+        <div class="user-info" id="userInfo">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
     </nav>
 
     <!-- Main Content Area -->
     <main id="mainContent">
-        <!-- Content will be dynamically loaded here -->
-        <div id="loading">Loading...</div>
+      <!-- Content will be dynamically loaded here -->
+      <div id="loading">Loading...</div>
     </main>
 
     <!-- Footer -->
     <footer>
-        <div class="footer-container">
-            <p>© 2024 Egyptian Premier League. All rights reserved.</p>
-            <p>Computer Engineering Department - Cairo University</p>
-        </div>
+      <div class="footer-container">
+        <p>© 2024 Egyptian Premier League. All rights reserved.</p>
+        <p>Computer Engineering Department - Cairo University</p>
+      </div>
     </footer>
 
-    <!-- Scripts -->
+    <!-- Scripts - API Service MUST be loaded first -->
+    <script src="js/api-service.js"></script>
     <script src="data/users.js"></script>
     <script src="data/matches.js"></script>
     <script src="data/stadiums.js"></script>
@@ -48,5 +52,5 @@
     <script src="views/fan.js"></script>
     <script src="views/guest.js"></script>
     <script src="script.js"></script>
-</body>
+  </body>
 </html>

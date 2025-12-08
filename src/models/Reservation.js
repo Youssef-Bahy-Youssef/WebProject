@@ -4,8 +4,8 @@ const reservationSchema = new mongoose.Schema(
   {
     ticketNumber: {
       type: String,
-      required: true,
       unique: true,
+      // Remove 'required: true' since it will be auto-generated
     },
     user: {
       type: mongoose.Schema.Types.ObjectId,

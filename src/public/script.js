@@ -6,15 +6,25 @@ class AppState {
     this.init();
   }
 
-  init() {
-    // Check if user is logged in
-    const savedUser = localStorage.getItem("currentUser");
-    if (savedUser) {
-      this.currentUser = JSON.parse(savedUser);
+  async init() {
+    // Check if user is logged in via token
+    const token = ApiService.getToken();
+    if (token) {
+      try {
+        const response = await ApiService.getCurrentUser();
+        if (response.success) {
+          this.currentUser = response.data.user;
+          localStorage.setItem(
+            "currentUser",
+            JSON.stringify(response.data.user)
+          );
+        }
+      } catch (error) {
+        // Token invalid or expired, clear it
+        ApiService.removeToken();
+        localStorage.removeItem("currentUser");
+      }
     }
-
-    // Initialize data
-    this.initData();
 
     // Setup event listeners
     this.setupEventListeners();
@@ -23,99 +33,18 @@ class AppState {
     this.loadView(this.currentUser ? "dashboard" : "home");
   }
 
-  initData() {
-    // Initialize default data if not exists
-    if (!localStorage.getItem("users")) {
-      const defaultUsers = [
-        {
-          id: 1,
-          username: "admin",
-          password: "admin123",
-          firstName: "System",
-          lastName: "Administrator",
-          birthDate: "1980-01-01",
-          gender: "male",
-          city: "Cairo",
-          email: "admin@efalegue.com",
-          role: "admin",
-          status: "active",
-        },
-        {
-          id: 2,
-          username: "manager1",
-          password: "manager123",
-          firstName: "Ahmed",
-          lastName: "Mohamed",
-          birthDate: "1985-05-15",
-          gender: "male",
-          city: "Cairo",
-          email: "manager@efalegue.com",
-          role: "manager",
-          status: "active",
-        },
-      ];
-      localStorage.setItem("users", JSON.stringify(defaultUsers));
-    }
-
-    if (!localStorage.getItem("teams")) {
-      const teams = [
-        "Al Ahly",
-        "Zamalek",
-        "Pyramids",
-        "Al Masry",
-        "Smouha",
-        "Ismaily",
-        "Al Mokawloon",
-        "ENPPI",
-        "Ceramica Cleopatra",
-        "National Bank",
-        "Pharco",
-        "Ghazl El Mahalla",
-        "Aswan",
-        "Haras El Hodoud",
-        "El Gouna",
-        "Wadi Degla",
-        "Tala'ea El Gaish",
-        "El Entag El Harby",
-      ];
-      localStorage.setItem("teams", JSON.stringify(teams));
-    }
-
-    if (!localStorage.getItem("stadiums")) {
-      const stadiums = [
-        {
-          id: 1,
-          name: "Cairo International Stadium",
-          rows: 10,
-          seatsPerRow: 20,
-          city: "Cairo",
-        },
-        {
-          id: 2,
-          name: "Borg El Arab Stadium",
-          rows: 15,
-          seatsPerRow: 25,
-          city: "Alexandria",
-        },
-      ];
-      localStorage.setItem("stadiums", JSON.stringify(stadiums));
-    }
-  }
-
   setupEventListeners() {
-    document.addEventListener("DOMContentLoaded", () => {
-      // Navigation click handler
-      document.addEventListener("click", (e) => {
-        if (e.target.matches("[data-view]")) {
-          e.preventDefault();
-          const view = e.target.getAttribute("data-view");
-          this.loadView(view);
-        }
+    // Navigation click handler
+    document.addEventListener("click", (e) => {
+      if (e.target.matches("[data-view]")) {
+        e.preventDefault();
+        const view = e.target.getAttribute("data-view");
+        this.loadView(view);
+      }
 
-        if (e.target.matches('[data-action="logout"]')) {
-          this.logout();
-        }
-      });
+      if (e.target.matches('[data-action="logout"]')) {
+        this.logout();
+      }
     });
   }
 
@@ -126,6 +55,7 @@ class AppState {
     switch (view) {
       case "home":
         mainContent.innerHTML = GuestView.renderHome();
+        GuestView.loadHomeData();
         break;
       case "login":
         mainContent.innerHTML = GuestView.renderLogin();
@@ -189,11 +119,11 @@ class AppState {
         break;
       default:
         mainContent.innerHTML = `
-                    <div class="card">
-                        <h2>Welcome, ${this.currentUser.firstName}!</h2>
-                        <p>Your account is being reviewed by the administrator.</p>
-                    </div>
-                `;
+          <div class="card">
+            <h2>Welcome, ${this.currentUser.firstName}!</h2>
+            <p>Your account is being reviewed by the administrator.</p>
+          </div>
+        `;
     }
   }
 
@@ -201,69 +131,60 @@ class AppState {
     const navLinks = document.getElementById("navLinks");
     const userInfo = document.getElementById("userInfo");
 
-    // Clear existing navigation
     navLinks.innerHTML = "";
     userInfo.innerHTML = "";
 
     if (this.currentUser) {
-      // User is logged in
       navLinks.innerHTML = `
-                <a href="#" data-view="dashboard" class="${
-                  this.currentView === "dashboard" ? "active" : ""
-                }">
-                    <i class="fas fa-home"></i> Dashboard
-                </a>
-            `;
+        <a href="#" data-view="dashboard" class="${
+          this.currentView === "dashboard" ? "active" : ""
+        }">
+          <i class="fas fa-home"></i> Dashboard
+        </a>
+      `;
 
       userInfo.innerHTML = `
-                <span>Welcome, ${this.currentUser.firstName}!</span>
-                <button class="btn btn-secondary" data-action="logout">
-                    <i class="fas fa-sign-out-alt"></i> Logout
-                </button>
-            `;
+        <span>Welcome, ${this.currentUser.firstName}!</span>
+        <button class="btn btn-secondary" data-action="logout">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      `;
     } else {
-      // Guest user
       navLinks.innerHTML = `
-                <a href="#" data-view="home" class="${
-                  this.currentView === "home" ? "active" : ""
-                }">
-                    <i class="fas fa-home"></i> Home
-                </a>
-                <a href="#" data-view="login" class="${
-                  this.currentView === "login" ? "active" : ""
-                }">
-                    <i class="fas fa-sign-in-alt"></i> Login
-                </a>
-                <a href="#" data-view="register" class="${
-                  this.currentView === "register" ? "active" : ""
-                }">
-                    <i class="fas fa-user-plus"></i> Register
-                </a>
-            `;
+        <a href="#" data-view="home" class="${
+          this.currentView === "home" ? "active" : ""
+        }">
+          <i class="fas fa-home"></i> Home
+        </a>
+        <a href="#" data-view="login" class="${
+          this.currentView === "login" ? "active" : ""
+        }">
+          <i class="fas fa-sign-in-alt"></i> Login
+        </a>
+        <a href="#" data-view="register" class="${
+          this.currentView === "register" ? "active" : ""
+        }">
+          <i class="fas fa-user-plus"></i> Register
+        </a>
+      `;
 
-      userInfo.innerHTML = `
-                <span>Guest User</span>
-            `;
+      userInfo.innerHTML = `<span>Guest User</span>`;
     }
   }
 
-  login(username, password) {
-    const users = JSON.parse(localStorage.getItem("users")) || [];
-    const user = users.find(
-      (u) =>
-        u.username === username &&
-        u.password === password &&
-        u.status === "active"
-    );
+  async login(username, password) {
+    try {
+      const response = await ApiService.login(username, password);
 
-    if (user) {
-      this.currentUser = user;
-      localStorage.setItem("currentUser", JSON.stringify(user));
-      this.loadView("dashboard");
-      this.showAlert("Login successful!", "success");
-      return true;
-    } else {
-      this.showAlert("Invalid username or password", "danger");
+      if (response.success) {
+        this.currentUser = response.data.user;
+        localStorage.setItem("currentUser", JSON.stringify(response.data.user));
+        this.loadView("dashboard");
+        this.showAlert("Login successful!", "success");
+        return true;
+      }
+    } catch (error) {
+      this.showAlert(error.message || "Invalid username or password", "danger");
       return false;
     }
   }
@@ -271,40 +192,26 @@ class AppState {
   logout() {
     this.currentUser = null;
     localStorage.removeItem("currentUser");
+    ApiService.removeToken();
     this.loadView("home");
     this.showAlert("Logged out successfully", "info");
   }
 
-  register(userData) {
-    const users = JSON.parse(localStorage.getItem("users")) || [];
+  async register(userData) {
+    try {
+      const response = await ApiService.register(userData);
 
-    // Check if username exists
-    if (users.some((u) => u.username === userData.username)) {
-      this.showAlert("Username already exists", "danger");
+      if (response.success) {
+        this.showAlert(
+          "Registration successful! Your account is pending admin approval.",
+          "success"
+        );
+        return true;
+      }
+    } catch (error) {
+      this.showAlert(error.message || "Registration failed", "danger");
       return false;
     }
-
-    // Check if email exists
-    if (users.some((u) => u.email === userData.email)) {
-      this.showAlert("Email already registered", "danger");
-      return false;
-    }
-
-    // Create new user
-    const newUser = {
-      id: users.length + 1,
-      ...userData,
-      status: "pending", // Needs admin approval
-    };
-
-    users.push(newUser);
-    localStorage.setItem("users", JSON.stringify(users));
-
-    this.showAlert(
-      "Registration successful! Your account is pending admin approval.",
-      "success"
-    );
-    return true;
   }
 
   showAlert(message, type = "info") {
@@ -322,19 +229,20 @@ class AppState {
 
   renderNotFound() {
     return `
-            <div class="card">
-                <h2>404 - Page Not Found</h2>
-                <p>The page you're looking for doesn't exist.</p>
-                <button class="btn btn-primary" data-view="home">
-                    Return to Home
-                </button>
-            </div>
-        `;
+      <div class="card">
+        <h2>404 - Page Not Found</h2>
+        <p>The page you're looking for doesn't exist.</p>
+        <button class="btn btn-primary" data-view="home">
+          Return to Home
+        </button>
+      </div>
+    `;
   }
 }
 
-// Initialize the application
-const app = new AppState();
-
-// Global helper functions
-window.app = app;
+// Initialize the application after DOM is loaded
+let app;
+document.addEventListener("DOMContentLoaded", () => {
+  app = new AppState();
+  window.app = app;
+});
